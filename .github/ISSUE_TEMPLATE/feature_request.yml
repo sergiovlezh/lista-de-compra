@@ -7,20 +7,33 @@ body:
     attributes:
       value: |
         Thanks for suggesting a feature! Describe the problem and your proposed solution.
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Area / Platform
+      options:
+        - spec (cross-platform)
+        - web
+        - android
+        - ios
+    validations:
+      required: true
   - type: textarea
     id: problem
     attributes:
       label: Problem
       description: What problem does this solve? What's the pain point?
-      placeholder: "When I'm shopping, I often..."
-    required: true
+      placeholder: "When I'm shopping or tracking pantry stock, I often..."
+    validations:
+      required: true
   - type: textarea
     id: solution
     attributes:
       label: Proposed solution
       description: How would you like this to work?
-      placeholder: "Add a button that..."
-    required: true
+      placeholder: "Add a..."
+    validations:
+      required: true
   - type: textarea
     id: alternatives
     attributes:
@@ -37,7 +50,7 @@ body:
     attributes:
       label: Checklist
       options:
-        - label: This fits the app's scope (offline, personal, localStorage)
+        - label: This fits the current v2 scope (local-first / IndexedDB / PWA, single device)
           required: true
         - label: I'm willing to implement this or help test it
           required: false

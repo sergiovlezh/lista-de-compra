@@ -1,0 +1,501 @@
+{
+  "specVersion": "2.0",
+  "vectors": [
+    {
+      "id": "money-01",
+      "module": "money",
+      "description": "Unit item subtotal: 3 units at $4,500.50 (450050 minor units)",
+      "input": { "unitKind": "unit", "qty": 3, "unitPriceMinor": 450050 },
+      "expected": 1350150
+    },
+    {
+      "id": "money-02",
+      "module": "money",
+      "description": "Weight item subtotal: 700 g at $5,000.00/kg (500000 minor units)",
+      "input": { "unitKind": "weight", "qty": 700, "unitPriceMinor": 500000 },
+      "expected": 350000
+    },
+    {
+      "id": "money-03",
+      "module": "money",
+      "description": "Weight item rounding: 333 g at $10.00/kg (1000 minor units)",
+      "input": { "unitKind": "weight", "qty": 333, "unitPriceMinor": 1000 },
+      "expected": 333
+    },
+    {
+      "id": "money-04",
+      "module": "money",
+      "description": "Missing unit price returns null",
+      "input": { "unitKind": "unit", "qty": 2, "unitPriceMinor": null },
+      "expected": null
+    },
+    {
+      "id": "list-01",
+      "module": "list",
+      "description": "Planned list totals sum plannedQty of planned items and count missing prices",
+      "op": "computeListTotals",
+      "input": {
+        "state": "planned",
+        "items": [
+          { "id": "i1", "kind": "product", "productId": "p1", "groupId": null, "plannedGroupId": null, "recipientId": "r1", "status": "planned", "plannedQty": 2, "cartQty": 0, "unitPriceMinor": 500000, "includeInStock": true, "nameSnapshot": "Leche", "unitKindSnapshot": "unit" },
+          { "id": "i2", "kind": "product", "productId": "p2", "groupId": null, "plannedGroupId": null, "recipientId": "r1", "status": "planned", "plannedQty": 700, "cartQty": 0, "unitPriceMinor": 500000, "includeInStock": true, "nameSnapshot": "Papas", "unitKindSnapshot": "weight" },
+          { "id": "i3", "kind": "product", "productId": "p3", "groupId": null, "plannedGroupId": null, "recipientId": "r2", "status": "planned", "plannedQty": 1, "cartQty": 0, "unitPriceMinor": null, "includeInStock": false, "nameSnapshot": "Pan", "unitKindSnapshot": "unit" },
+          { "id": "i4", "kind": "product", "productId": "p4", "groupId": null, "plannedGroupId": null, "recipientId": "r1", "status": "discarded", "plannedQty": 1, "cartQty": 0, "unitPriceMinor": 999900, "includeInStock": true, "nameSnapshot": "Dulce", "unitKindSnapshot": "unit" }
+        ]
+      },
+      "expected": { "inCartMinor": 0, "estimatedTotalMinor": 1350000, "missingPriceCount": 1 }
+    },
+    {
+      "id": "list-02",
+      "module": "list",
+      "description": "In-progress totals separate inCartMinor from estimatedTotalMinor",
+      "op": "computeListTotals",
+      "input": {
+        "state": "in_progress",
+        "items": [
+          { "id": "i1", "kind": "product", "productId": "p1", "groupId": null, "plannedGroupId": null, "recipientId": "r1", "status": "in_cart", "plannedQty": 2, "cartQty": 1, "unitPriceMinor": 500000, "includeInStock": true, "nameSnapshot": "Leche", "unitKindSnapshot": "unit" },
+          { "id": "i2", "kind": "group", "productId": null, "groupId": "g1", "plannedGroupId": null, "recipientId": "r1", "status": "planned", "plannedQty": 1, "cartQty": 0, "unitPriceMinor": 400000, "includeInStock": false, "nameSnapshot": "Huevos", "unitKindSnapshot": "unit" }
+        ]
+      },
+      "expected": { "inCartMinor": 500000, "estimatedTotalMinor": 900000, "missingPriceCount": 0 }
+    },
+    {
+      "id": "list-03",
+      "module": "list",
+      "description": "Finished list totals ignore remaining planned and discarded items",
+      "op": "computeListTotals",
+      "input": {
+        "state": "finished",
+        "items": [
+          { "id": "i1", "kind": "product", "productId": "p1", "groupId": null, "plannedGroupId": null, "recipientId": "r1", "status": "in_cart", "plannedQty": 2, "cartQty": 2, "unitPriceMinor": 500000, "includeInStock": true, "nameSnapshot": "Leche", "unitKindSnapshot": "unit" },
+          { "id": "i2", "kind": "product", "productId": "p2", "groupId": null, "plannedGroupId": null, "recipientId": "r1", "status": "planned", "plannedQty": 1, "cartQty": 0, "unitPriceMinor": 300000, "includeInStock": true, "nameSnapshot": "Queso", "unitKindSnapshot": "unit" },
+          { "id": "i3", "kind": "product", "productId": "p3", "groupId": null, "plannedGroupId": null, "recipientId": "r1", "status": "discarded", "plannedQty": 1, "cartQty": 0, "unitPriceMinor": 200000, "includeInStock": true, "nameSnapshot": "Jugo", "unitKindSnapshot": "unit" }
+        ]
+      },
+      "expected": { "inCartMinor": 1000000, "estimatedTotalMinor": 1000000, "missingPriceCount": 0 }
+    },
+    {
+      "id": "list-04",
+      "module": "list",
+      "description": "Checkbox toggle on planned concrete item sets cartQty = plannedQty and status = in_cart",
+      "op": "toggleItemCheck",
+      "input": {
+        "item": { "id": "i1", "kind": "product", "productId": "p1", "groupId": null, "plannedGroupId": null, "recipientId": "r1", "status": "planned", "plannedQty": 3, "cartQty": 0, "unitPriceMinor": 100000, "includeInStock": true, "nameSnapshot": "Arroz", "unitKindSnapshot": "unit" }
+      },
+      "expected": { "status": "in_cart", "cartQty": 3 }
+    },
+    {
+      "id": "list-05",
+      "module": "list",
+      "description": "Checkbox toggle on unplanned in_cart item moves it to discarded with cartQty = 0",
+      "op": "toggleItemCheck",
+      "input": {
+        "item": { "id": "i1", "kind": "product", "productId": "p1", "groupId": null, "plannedGroupId": null, "recipientId": "r1", "status": "in_cart", "plannedQty": 0, "cartQty": 2, "unitPriceMinor": 100000, "includeInStock": true, "nameSnapshot": "Arroz", "unitKindSnapshot": "unit" }
+      },
+      "expected": { "status": "discarded", "cartQty": 0 }
+    },
+    {
+      "id": "list-06",
+      "module": "list",
+      "description": "Recipient subtotals split totals and missing price counts per recipient",
+      "op": "computeRecipientSubtotals",
+      "input": {
+        "state": "finished",
+        "items": [
+          { "id": "i1", "kind": "product", "productId": "p1", "groupId": null, "plannedGroupId": null, "recipientId": "r1", "status": "in_cart", "plannedQty": 1, "cartQty": 2, "unitPriceMinor": 500000, "includeInStock": true, "nameSnapshot": "Leche", "unitKindSnapshot": "unit" },
+          { "id": "i2", "kind": "product", "productId": "p2", "groupId": null, "plannedGroupId": null, "recipientId": "r2", "status": "in_cart", "plannedQty": 1, "cartQty": 1, "unitPriceMinor": 250000, "includeInStock": false, "nameSnapshot": "Cafe", "unitKindSnapshot": "unit" },
+          { "id": "i3", "kind": "product", "productId": "p3", "groupId": null, "plannedGroupId": null, "recipientId": "r2", "status": "in_cart", "plannedQty": 1, "cartQty": 1, "unitPriceMinor": null, "includeInStock": false, "nameSnapshot": "Pan", "unitKindSnapshot": "unit" }
+        ]
+      },
+      "expected": [
+        { "recipientId": "r1", "inCartMinor": 1000000, "estimatedTotalMinor": 1000000, "missingPriceCount": 0, "itemCount": 1 },
+        { "recipientId": "r2", "inCartMinor": 250000, "estimatedTotalMinor": 250000, "missingPriceCount": 1, "itemCount": 2 }
+      ]
+    },
+    {
+      "id": "scan-01",
+      "module": "scan",
+      "description": "Scanning unknown variable-weight EAN-13 (prefix 20-29) flags isVariableWeight",
+      "input": {
+        "barcode": "2100456003508",
+        "storeId": "s1",
+        "defaultRecipientId": "r1",
+        "products": [],
+        "items": []
+      },
+      "expected": { "kind": "unknown_barcode", "barcode": "2100456003508", "isVariableWeight": true }
+    },
+    {
+      "id": "scan-02",
+      "module": "scan",
+      "description": "Scanning an archived product barcode returns archived_product instead of unknown",
+      "input": {
+        "barcode": "7701234567890",
+        "storeId": "s1",
+        "defaultRecipientId": "r1",
+        "products": [
+          { "id": "p1", "name": "Leche Colanta", "unitKind": "unit", "barcodes": ["7701234567890"], "groupId": null, "pricesByStore": {}, "trackSuggestions": true, "archived": true, "createdAt": "2026-01-01T00:00:00.000Z", "updatedAt": "2026-01-01T00:00:00.000Z" }
+        ],
+        "items": []
+      },
+      "expected": { "kind": "archived_product", "productId": "p1" }
+    },
+    {
+      "id": "scan-03",
+      "module": "scan",
+      "description": "Scanning first unit of a planned concrete item moves status to in_cart with cartQty 1 (no off-by-one)",
+      "input": {
+        "barcode": "7701234567890",
+        "storeId": "s1",
+        "defaultRecipientId": "r1",
+        "products": [
+          { "id": "p1", "name": "Leche Colanta", "unitKind": "unit", "barcodes": ["7701234567890"], "groupId": null, "pricesByStore": { "s1": { "priceMinor": 450000, "updatedAt": "2026-01-01T00:00:00.000Z" } }, "trackSuggestions": true, "archived": false, "createdAt": "2026-01-01T00:00:00.000Z", "updatedAt": "2026-01-01T00:00:00.000Z" }
+        ],
+        "items": [
+          { "id": "i1", "kind": "product", "productId": "p1", "groupId": null, "plannedGroupId": null, "recipientId": "r1", "status": "planned", "plannedQty": 2, "cartQty": 0, "unitPriceMinor": 450000, "includeInStock": true, "nameSnapshot": "Leche Colanta", "unitKindSnapshot": "unit" }
+        ]
+      },
+      "expected": { "kind": "incremented_product", "itemId": "i1", "newCartQty": 1, "newStatus": "in_cart" }
+    },
+    {
+      "id": "scan-04",
+      "module": "scan",
+      "description": "Multi-brand ProductGroup materialization: planned 2 Milk -> scan Colanta then Alqueria",
+      "op": "multiScanGroup",
+      "input": {
+        "storeId": "s1",
+        "defaultRecipientId": "r1",
+        "barcodes": ["7701111111111", "7702222222222"],
+        "products": [
+          { "id": "pColanta", "name": "Leche Colanta", "unitKind": "unit", "barcodes": ["7701111111111"], "groupId": "gMilk", "pricesByStore": { "s1": { "priceMinor": 450000, "updatedAt": "2026-01-01T00:00:00.000Z" } }, "trackSuggestions": true, "archived": false, "createdAt": "2026-01-01T00:00:00.000Z", "updatedAt": "2026-01-01T00:00:00.000Z" },
+          { "id": "pAlqueria", "name": "Leche Alqueria", "unitKind": "unit", "barcodes": ["7702222222222"], "groupId": "gMilk", "pricesByStore": { "s1": { "priceMinor": 480000, "updatedAt": "2026-01-01T00:00:00.000Z" } }, "trackSuggestions": true, "archived": false, "createdAt": "2026-01-01T00:00:00.000Z", "updatedAt": "2026-01-01T00:00:00.000Z" }
+        ],
+        "items": [
+          { "id": "ig", "kind": "group", "productId": null, "groupId": "gMilk", "plannedGroupId": null, "recipientId": "r1", "status": "planned", "plannedQty": 2, "cartQty": 0, "unitPriceMinor": 450000, "includeInStock": false, "nameSnapshot": "Leche", "unitKindSnapshot": "unit" }
+        ]
+      },
+      "expected": {
+        "placeholderRemaining": 0,
+        "concreteCount": 2,
+        "concreteProductIds": ["pColanta", "pAlqueria"],
+        "allHavePlannedGroupId": "gMilk",
+        "allInCart": true
+      }
+    },
+    {
+      "id": "scan-05",
+      "module": "scan",
+      "description": "Same product for two different recipients triggers disambiguate_recipient when no preference",
+      "input": {
+        "barcode": "7701234567890",
+        "storeId": "s1",
+        "defaultRecipientId": "r1",
+        "products": [
+          { "id": "p1", "name": "Leche Colanta", "unitKind": "unit", "barcodes": ["7701234567890"], "groupId": null, "pricesByStore": {}, "trackSuggestions": true, "archived": false, "createdAt": "2026-01-01T00:00:00.000Z", "updatedAt": "2026-01-01T00:00:00.000Z" }
+        ],
+        "items": [
+          { "id": "i1", "kind": "product", "productId": "p1", "groupId": null, "plannedGroupId": null, "recipientId": "r1", "status": "planned", "plannedQty": 1, "cartQty": 0, "unitPriceMinor": 450000, "includeInStock": true, "nameSnapshot": "Leche Colanta", "unitKindSnapshot": "unit" },
+          { "id": "i2", "kind": "product", "productId": "p1", "groupId": null, "plannedGroupId": null, "recipientId": "r2", "status": "planned", "plannedQty": 1, "cartQty": 0, "unitPriceMinor": 450000, "includeInStock": false, "nameSnapshot": "Leche Colanta", "unitKindSnapshot": "unit" }
+        ]
+      },
+      "expected": { "kind": "disambiguate_recipient", "productId": "p1", "candidateItemIds": ["i1", "i2"] }
+    },
+    {
+      "id": "scan-06",
+      "module": "scan",
+      "description": "Scanning an unplanned known product creates a new in_cart concrete row with plannedQty 0",
+      "input": {
+        "barcode": "7709999999999",
+        "storeId": "s1",
+        "defaultRecipientId": "r1",
+        "products": [
+          { "id": "p9", "name": "Atun", "unitKind": "unit", "barcodes": ["7709999999999"], "groupId": null, "pricesByStore": { "s1": { "priceMinor": 720000, "updatedAt": "2026-01-01T00:00:00.000Z" } }, "trackSuggestions": true, "archived": false, "createdAt": "2026-01-01T00:00:00.000Z", "updatedAt": "2026-01-01T00:00:00.000Z" }
+        ],
+        "items": []
+      },
+      "expected": { "kind": "added_product", "productId": "p9", "newCartQty": 1, "newPlannedQty": 0 }
+    },
+    {
+      "id": "catalog-01",
+      "module": "catalog",
+      "description": "Autocomplete ranks store-priced products before unpriced products and folds Spanish accents",
+      "op": "searchCatalog",
+      "input": {
+        "query": "jamon",
+        "storeId": "s1",
+        "storeOnly": false,
+        "products": [
+          { "id": "pA", "name": "Jamón Pietrán", "unitKind": "unit", "barcodes": [], "groupId": null, "pricesByStore": {}, "trackSuggestions": true, "archived": false, "createdAt": "2026-01-01T00:00:00.000Z", "updatedAt": "2026-01-01T00:00:00.000Z" },
+          { "id": "pB", "name": "Jamón Zenú", "unitKind": "unit", "barcodes": [], "groupId": null, "pricesByStore": { "s1": { "priceMinor": 800000, "updatedAt": "2026-01-01T00:00:00.000Z" } }, "trackSuggestions": true, "archived": false, "createdAt": "2026-01-01T00:00:00.000Z", "updatedAt": "2026-01-01T00:00:00.000Z" }
+        ],
+        "groups": []
+      },
+      "expectedIds": ["pB", "pA"]
+    },
+    {
+      "id": "catalog-02",
+      "module": "catalog",
+      "description": "Store-only filter hides products without a price for that store and excludes archived items",
+      "op": "searchCatalog",
+      "input": {
+        "query": "leche",
+        "storeId": "s1",
+        "storeOnly": true,
+        "products": [
+          { "id": "p1", "name": "Leche Colanta", "unitKind": "unit", "barcodes": [], "groupId": null, "pricesByStore": { "s1": { "priceMinor": 450000, "updatedAt": "2026-01-01T00:00:00.000Z" } }, "trackSuggestions": true, "archived": false, "createdAt": "2026-01-01T00:00:00.000Z", "updatedAt": "2026-01-01T00:00:00.000Z" },
+          { "id": "p2", "name": "Leche D1", "unitKind": "unit", "barcodes": [], "groupId": null, "pricesByStore": { "s2": { "priceMinor": 380000, "updatedAt": "2026-01-01T00:00:00.000Z" } }, "trackSuggestions": true, "archived": false, "createdAt": "2026-01-01T00:00:00.000Z", "updatedAt": "2026-01-01T00:00:00.000Z" },
+          { "id": "p3", "name": "Leche Vieja", "unitKind": "unit", "barcodes": [], "groupId": null, "pricesByStore": { "s1": { "priceMinor": 300000, "updatedAt": "2026-01-01T00:00:00.000Z" } }, "trackSuggestions": true, "archived": true, "createdAt": "2026-01-01T00:00:00.000Z", "updatedAt": "2026-01-01T00:00:00.000Z" }
+        ],
+        "groups": []
+      },
+      "expectedIds": ["p1"]
+    },
+    {
+      "id": "inventory-01",
+      "module": "inventory",
+      "description": "Purchase +3 followed by consume -1 yields stock 2",
+      "input": {
+        "productId": "p1",
+        "lists": [
+          {
+            "id": "l1", "storeId": "s1", "tripId": null, "date": "2026-12-01", "note": "", "state": "finished", "finishedAt": "2026-12-01T10:00:00.000Z", "archived": false, "createdAt": "2026-12-01T09:00:00.000Z", "updatedAt": "2026-12-01T10:00:00.000Z",
+            "items": [
+              { "id": "i1", "kind": "product", "productId": "p1", "groupId": null, "plannedGroupId": null, "recipientId": "r1", "status": "in_cart", "plannedQty": 3, "cartQty": 3, "unitPriceMinor": 450000, "includeInStock": true, "nameSnapshot": "Leche", "unitKindSnapshot": "unit" }
+            ]
+          }
+        ],
+        "events": [
+          { "id": "e1", "productId": "p1", "type": "consume", "quantity": 1, "timestamp": "2026-12-05T12:00:00.000Z", "seq": 1 }
+        ]
+      },
+      "expected": { "stock": 2, "tracked": true }
+    },
+    {
+      "id": "inventory-02",
+      "module": "inventory",
+      "description": "Stocktake = 0 barrier prevents older receipt edit (3 -> 5) from resurrecting stock",
+      "input": {
+        "productId": "p1",
+        "checkListFinishedAt": "2026-12-01T10:00:00.000Z",
+        "lists": [
+          {
+            "id": "l1", "storeId": "s1", "tripId": null, "date": "2026-12-01", "note": "", "state": "finished", "finishedAt": "2026-12-01T10:00:00.000Z", "archived": false, "createdAt": "2026-12-01T09:00:00.000Z", "updatedAt": "2026-12-10T10:00:00.000Z",
+            "items": [
+              { "id": "i1", "kind": "product", "productId": "p1", "groupId": null, "plannedGroupId": null, "recipientId": "r1", "status": "in_cart", "plannedQty": 3, "cartQty": 5, "unitPriceMinor": 450000, "includeInStock": true, "nameSnapshot": "Leche", "unitKindSnapshot": "unit" }
+            ]
+          }
+        ],
+        "events": [
+          { "id": "e1", "productId": "p1", "type": "stocktake", "quantity": 0, "timestamp": "2026-12-08T12:00:00.000Z", "seq": 1 }
+        ]
+      },
+      "expected": { "stock": 0, "tracked": true, "behindStocktake": true }
+    },
+    {
+      "id": "inventory-03",
+      "module": "inventory",
+      "description": "Purchase after stocktake = 0 adds cleanly to stock and is NOT behind barrier",
+      "input": {
+        "productId": "p1",
+        "checkListFinishedAt": "2026-12-12T10:00:00.000Z",
+        "lists": [
+          {
+            "id": "l2", "storeId": "s1", "tripId": null, "date": "2026-12-12", "note": "", "state": "finished", "finishedAt": "2026-12-12T10:00:00.000Z", "archived": false, "createdAt": "2026-12-12T09:00:00.000Z", "updatedAt": "2026-12-12T10:00:00.000Z",
+            "items": [
+              { "id": "i1", "kind": "product", "productId": "p1", "groupId": null, "plannedGroupId": null, "recipientId": "r1", "status": "in_cart", "plannedQty": 2, "cartQty": 2, "unitPriceMinor": 450000, "includeInStock": true, "nameSnapshot": "Leche", "unitKindSnapshot": "unit" }
+            ]
+          }
+        ],
+        "events": [
+          { "id": "e1", "productId": "p1", "type": "stocktake", "quantity": 0, "timestamp": "2026-12-08T12:00:00.000Z", "seq": 1 }
+        ]
+      },
+      "expected": { "stock": 2, "tracked": true, "behindStocktake": false }
+    },
+    {
+      "id": "inventory-04",
+      "module": "inventory",
+      "description": "Consume clamps to 0 at each step so later purchase starts from 0",
+      "input": {
+        "productId": "p1",
+        "lists": [
+          {
+            "id": "l2", "storeId": "s1", "tripId": null, "date": "2026-12-10", "note": "", "state": "finished", "finishedAt": "2026-12-10T10:00:00.000Z", "archived": false, "createdAt": "2026-12-10T09:00:00.000Z", "updatedAt": "2026-12-10T10:00:00.000Z",
+            "items": [
+              { "id": "i1", "kind": "product", "productId": "p1", "groupId": null, "plannedGroupId": null, "recipientId": "r1", "status": "in_cart", "plannedQty": 1, "cartQty": 1, "unitPriceMinor": 450000, "includeInStock": true, "nameSnapshot": "Leche", "unitKindSnapshot": "unit" }
+            ]
+          }
+        ],
+        "events": [
+          { "id": "e0", "productId": "p1", "type": "adjust", "mode": "set", "quantity": 1, "timestamp": "2026-12-01T10:00:00.000Z", "seq": 1 },
+          { "id": "e1", "productId": "p1", "type": "consume", "quantity": 3, "timestamp": "2026-12-02T10:00:00.000Z", "seq": 2 }
+        ]
+      },
+      "expected": { "stock": 1, "tracked": true }
+    },
+    {
+      "id": "inventory-05",
+      "module": "inventory",
+      "description": "Items with includeInStock = false or archived finished lists do not affect stock",
+      "input": {
+        "productId": "p1",
+        "lists": [
+          {
+            "id": "l1", "storeId": "s1", "tripId": null, "date": "2026-12-01", "note": "", "state": "finished", "finishedAt": "2026-12-01T10:00:00.000Z", "archived": false, "createdAt": "2026-12-01T09:00:00.000Z", "updatedAt": "2026-12-01T10:00:00.000Z",
+            "items": [
+              { "id": "i1", "kind": "product", "productId": "p1", "groupId": null, "plannedGroupId": null, "recipientId": "r2", "status": "in_cart", "plannedQty": 2, "cartQty": 2, "unitPriceMinor": 450000, "includeInStock": false, "nameSnapshot": "Leche", "unitKindSnapshot": "unit" }
+            ]
+          },
+          {
+            "id": "l2", "storeId": "s1", "tripId": null, "date": "2026-12-02", "note": "", "state": "finished", "finishedAt": "2026-12-02T10:00:00.000Z", "archived": true, "createdAt": "2026-12-02T09:00:00.000Z", "updatedAt": "2026-12-02T10:00:00.000Z",
+            "items": [
+              { "id": "i2", "kind": "product", "productId": "p1", "groupId": null, "plannedGroupId": null, "recipientId": "r1", "status": "in_cart", "plannedQty": 4, "cartQty": 4, "unitPriceMinor": 450000, "includeInStock": true, "nameSnapshot": "Leche", "unitKindSnapshot": "unit" }
+            ]
+          }
+        ],
+        "events": []
+      },
+      "expected": { "stock": 0, "tracked": false }
+    },
+    {
+      "id": "inventory-06",
+      "module": "inventory",
+      "description": "Same-timestamp tie-breaking runs purchase (seq 0) before stocktake (seq 1)",
+      "input": {
+        "productId": "p1",
+        "lists": [
+          {
+            "id": "l1", "storeId": "s1", "tripId": null, "date": "2026-12-01", "note": "", "state": "finished", "finishedAt": "2026-12-01T10:00:00.000Z", "archived": false, "createdAt": "2026-12-01T09:00:00.000Z", "updatedAt": "2026-12-01T10:00:00.000Z",
+            "items": [
+              { "id": "i1", "kind": "product", "productId": "p1", "groupId": null, "plannedGroupId": null, "recipientId": "r1", "status": "in_cart", "plannedQty": 2, "cartQty": 2, "unitPriceMinor": 450000, "includeInStock": true, "nameSnapshot": "Leche", "unitKindSnapshot": "unit" }
+            ]
+          }
+        ],
+        "events": [
+          { "id": "e1", "productId": "p1", "type": "stocktake", "quantity": 0, "timestamp": "2026-12-01T10:00:00.000Z", "seq": 1 }
+        ]
+      },
+      "expected": { "stock": 0, "tracked": true }
+    },
+    {
+      "id": "suggestions-01",
+      "module": "suggestions",
+      "description": "Never-tracked standalone product is NOT suggested",
+      "input": {
+        "products": [
+          { "id": "p1", "name": "Azafran", "unitKind": "unit", "barcodes": [], "groupId": null, "pricesByStore": {}, "trackSuggestions": true, "archived": false, "createdAt": "2026-01-01T00:00:00.000Z", "updatedAt": "2026-01-01T00:00:00.000Z" }
+        ],
+        "groups": [],
+        "lists": [],
+        "events": []
+      },
+      "expectedKeys": []
+    },
+    {
+      "id": "suggestions-02",
+      "module": "suggestions",
+      "description": "ProductGroup with one variant at 0 and another at 2 is NOT suggested, and variant at 0 is not suggested standalone",
+      "input": {
+        "products": [
+          { "id": "pColanta", "name": "Leche Colanta", "unitKind": "unit", "barcodes": [], "groupId": "gMilk", "pricesByStore": {}, "trackSuggestions": true, "archived": false, "createdAt": "2026-01-01T00:00:00.000Z", "updatedAt": "2026-01-01T00:00:00.000Z" },
+          { "id": "pAlqueria", "name": "Leche Alqueria", "unitKind": "unit", "barcodes": [], "groupId": "gMilk", "pricesByStore": {}, "trackSuggestions": true, "archived": false, "createdAt": "2026-01-01T00:00:00.000Z", "updatedAt": "2026-01-01T00:00:00.000Z" }
+        ],
+        "groups": [
+          { "id": "gMilk", "name": "Leche", "unitKind": "unit", "archived": false, "createdAt": "2026-01-01T00:00:00.000Z", "updatedAt": "2026-01-01T00:00:00.000Z" }
+        ],
+        "lists": [],
+        "events": [
+          { "id": "e1", "productId": "pColanta", "type": "stocktake", "quantity": 0, "timestamp": "2026-12-01T10:00:00.000Z", "seq": 1 },
+          { "id": "e2", "productId": "pAlqueria", "type": "adjust", "mode": "set", "quantity": 2, "timestamp": "2026-12-01T10:00:00.000Z", "seq": 2 }
+        ]
+      },
+      "expectedKeys": []
+    },
+    {
+      "id": "suggestions-03",
+      "module": "suggestions",
+      "description": "ProductGroup with summed stock 0 and at least one tracked member IS suggested once",
+      "input": {
+        "products": [
+          { "id": "pColanta", "name": "Leche Colanta", "unitKind": "unit", "barcodes": [], "groupId": "gMilk", "pricesByStore": {}, "trackSuggestions": true, "archived": false, "createdAt": "2026-01-01T00:00:00.000Z", "updatedAt": "2026-01-01T00:00:00.000Z" },
+          { "id": "pAlqueria", "name": "Leche Alqueria", "unitKind": "unit", "barcodes": [], "groupId": "gMilk", "pricesByStore": {}, "trackSuggestions": true, "archived": false, "createdAt": "2026-01-01T00:00:00.000Z", "updatedAt": "2026-01-01T00:00:00.000Z" }
+        ],
+        "groups": [
+          { "id": "gMilk", "name": "Leche", "unitKind": "unit", "archived": false, "createdAt": "2026-01-01T00:00:00.000Z", "updatedAt": "2026-01-01T00:00:00.000Z" }
+        ],
+        "lists": [
+          {
+            "id": "lActive", "storeId": "s1", "tripId": null, "date": "2026-12-10", "note": "", "state": "planned", "finishedAt": null, "archived": false, "createdAt": "2026-12-10T09:00:00.000Z", "updatedAt": "2026-12-10T09:00:00.000Z",
+            "items": [
+              { "id": "ig", "kind": "group", "productId": null, "groupId": "gMilk", "plannedGroupId": null, "recipientId": "r1", "status": "planned", "plannedQty": 2, "cartQty": 0, "unitPriceMinor": null, "includeInStock": false, "nameSnapshot": "Leche", "unitKindSnapshot": "unit" }
+            ]
+          }
+        ],
+        "events": [
+          { "id": "e1", "productId": "pColanta", "type": "stocktake", "quantity": 0, "timestamp": "2026-12-01T10:00:00.000Z", "seq": 1 }
+        ]
+      },
+      "expectedKeys": ["group:gMilk"],
+      "expectedOnActiveList": { "group:gMilk": true }
+    },
+    {
+      "id": "suggestions-04",
+      "module": "suggestions",
+      "description": "Archived or silenced standalone products are never suggested",
+      "input": {
+        "products": [
+          { "id": "pArchived", "name": "Viejo", "unitKind": "unit", "barcodes": [], "groupId": null, "pricesByStore": {}, "trackSuggestions": true, "archived": true, "createdAt": "2026-01-01T00:00:00.000Z", "updatedAt": "2026-01-01T00:00:00.000Z" },
+          { "id": "pSilenced", "name": "Puntual", "unitKind": "unit", "barcodes": [], "groupId": null, "pricesByStore": {}, "trackSuggestions": false, "archived": false, "createdAt": "2026-01-01T00:00:00.000Z", "updatedAt": "2026-01-01T00:00:00.000Z" }
+        ],
+        "groups": [],
+        "lists": [],
+        "events": [
+          { "id": "e1", "productId": "pArchived", "type": "stocktake", "quantity": 0, "timestamp": "2026-12-01T10:00:00.000Z", "seq": 1 },
+          { "id": "e2", "productId": "pSilenced", "type": "stocktake", "quantity": 0, "timestamp": "2026-12-01T10:00:00.000Z", "seq": 2 }
+        ]
+      },
+      "expectedKeys": []
+    },
+    {
+      "id": "archive-01",
+      "module": "archive",
+      "description": "Archiving the default recipient is rejected",
+      "input": {
+        "recipients": [
+          { "id": "r1", "name": "Nosotros", "affectsStock": true, "isDefault": true, "archived": false, "createdAt": "2026-01-01T00:00:00.000Z", "updatedAt": "2026-01-01T00:00:00.000Z" },
+          { "id": "r2", "name": "Mama", "affectsStock": false, "isDefault": false, "archived": false, "createdAt": "2026-01-01T00:00:00.000Z", "updatedAt": "2026-01-01T00:00:00.000Z" }
+        ],
+        "targetId": "r1"
+      },
+      "expected": { "ok": false, "code": "cannot_archive_default_recipient" }
+    },
+    {
+      "id": "archive-02",
+      "module": "archive",
+      "description": "Archiving a non-default recipient succeeds",
+      "input": {
+        "recipients": [
+          { "id": "r1", "name": "Nosotros", "affectsStock": true, "isDefault": true, "archived": false, "createdAt": "2026-01-01T00:00:00.000Z", "updatedAt": "2026-01-01T00:00:00.000Z" },
+          { "id": "r2", "name": "Mama", "affectsStock": false, "isDefault": false, "archived": false, "createdAt": "2026-01-01T00:00:00.000Z", "updatedAt": "2026-01-01T00:00:00.000Z" }
+        ],
+        "targetId": "r2"
+      },
+      "expected": { "ok": true }
+    },
+    {
+      "id": "export-01",
+      "module": "export",
+      "description": "Legacy v1 payload without schemaVersion: 2 is rejected",
+      "input": { "products": {}, "lists": [] },
+      "expected": { "ok": false, "code": "unsupported_schema_version" }
+    },
+    {
+      "id": "export-02",
+      "module": "export",
+      "description": "Selective settings_entities bundle contains only entities and settings",
+      "input": { "sections": ["settings_entities"] },
+      "expectedHasKeys": ["schemaVersion", "exportedAt", "sections", "settings", "stores", "recipients", "productGroups", "products"],
+      "expectedOmitsKeys": ["trips", "lists", "inventoryEvents"]
+    }
+  ]
+}
