@@ -1,163 +1,119 @@
 # Decisions
 
-Lightweight ADRs. Each entry is a short tag (`D-NNN`) so we can reference decisions from `docs/PLAN.md` and from commit messages.
+Lightweight ADRs. Each entry is a short tag (`D-NNN`) referenced from `docs/PLAN.md`, `spec/rules.md`, and commits.
 
 Format per entry: **Context** / **Decision** / **Consequences**. Status: `accepted` | `superseded` | `rejected`.
 
 ---
 
-## D-001 — Single-page app, no router · status: accepted
+## Initial Prototype ADRs
 
-**Context.** Small client-only app with ~4 views total. Project is also a learning exercise, so we want to keep moving parts minimal.
+### D-001 — Single-page app, no router · status: superseded (by D-007)
+Replaced by React Router for direct URLs and browser history.
 
-**Decision.** View switcher driven by a `view` field in the Zustand store. React Router rejected for v1.
+### D-002 — Zustand over Redux or plain Context · status: accepted
+Lightweight shared state with zero provider boilerplate. In the revamp, domain logic is extracted into pure modules under `web/src/domain/` and Zustand acts as a thin reactive wrapper over the persistence adapter.
 
-**Consequences.**
-- No URL deep-linking. Refreshing mid-flow re-enters at the last view (acceptable for now).
-- One less dep, one less concept.
-- If we ever need shareable URLs or browser history, drop in the router and migrate views to routes. Each view is already a standalone component, so the move is local.
+### D-003 — Html5-QRCode for scanning · status: accepted
+Single cross-browser library covering iOS Safari and Android Chrome. In the revamp, isolated behind `web/src/components/BarcodeScanner.tsx` so it can be swapped cleanly if needed, with fixes for `AudioContext` leaks, async teardown, continuous debounce mode, and error classification.
 
----
+### D-004 — Tailwind v4 via Vite plugin · status: accepted
+Zero JS config; theme tokens defined via `@theme` CSS variables in `web/src/index.css`.
 
-## D-002 — Zustand over Redux or plain Context · status: accepted
+### D-005 — Basket optional, store-list can stand alone · status: accepted
+Evolved into `Trip` (`StoreList.tripId: string | null`).
 
-**Context.** Shared state across multiple views plus persistence to localStorage. No async/server layer in v1.
+### D-006 — Templates deferred · status: accepted
+Restock suggestions from household inventory replace the need for manual templates.
 
-**Decision.** Zustand with the `persist` middleware. One store, one file (`src/store.ts`).
+### D-007 — React Router for deep linking · status: accepted
+Direct URLs for lists, inventory, trips, catalog, and settings, including a catch-all 404 route.
 
-**Consequences.**
-- Small bundle, no provider boilerplate.
-- Persistence is one line of middleware config.
-- Tests can construct a fresh store per test without a wrapping provider.
-- If we add server sync later, Zustand handles async actions fine; no rewrite needed.
+### D-008 — shadcn/ui component library · status: superseded (by D-018)
+Pruned in the revamp to reduce wrapper bloat; native `<dialog>` and semantic HTML controls replace 6 Radix packages, `cva`, and unused `tailwindcss-animate`.
 
----
+### D-009 — List state machine (preparing/shopping/reviewed) · status: superseded (by D-016 / spec/rules.md)
+Replaced with 3 clear states: `planned`, `in_progress`, and `finished` (read-only with explicit Edit mode).
 
-## D-003 — Html5-QRCode for scanning · status: accepted
+### D-010 — Smart deduplication by barcode or exact name · status: superseded (by D-017)
+Replaced by UUID-keyed `Product` with optional `barcodes[]`, per-recipient list row identity, and `ProductGroup` materialization.
 
-**Context.** We want barcode scanning on phones. The browser-native `BarcodeDetector` API is missing on iOS Safari, which matters for this project's audience.
+### D-011 — Import/Export moved to Settings · status: accepted
+Retained in `/settings`, upgraded to selective JSON bundles (`settings_entities` and/or `history`) validated against `spec/schema.json`.
 
-**Decision.** Use `html5-qrcode` (~200KB). It covers both Android and iOS from a single dependency, so we don't need a fallback dance.
-
-**Consequences.**
-- iOS Safari requires camera start from a user gesture (click). The Scanner view starts the camera on button click, not in `useEffect`.
-- One library covers both 1D barcodes and QR. Slightly more code than the native API, but uniform.
-- If native BarcodeDetector becomes universal, we can swap the lib behind the same Scanner component.
-
----
-
-## D-004 — Tailwind v4 via Vite plugin · status: accepted
-
-**Context.** Learning project. Want fast iteration with minimal config ceremony.
-
-**Decision.** `@tailwindcss/vite` plugin. CSS entry is just `@import "tailwindcss";`. No `tailwind.config.js` unless we need it.
-
-**Consequences.**
-- Theme tokens go through CSS variables, not a JS config.
-- Any future Tailwind plugins must be CSS-imported, not JS-registered.
-- If we ever need a config file (custom theme, content globs), Tailwind v4 supports it; we add it then.
+### D-012 — Item quantity inline controls with modal delete · status: accepted
+Retained and expanded with separate `plannedQty`/`cartQty`, whole-gram input for weight products, and Undo toast support.
 
 ---
 
-## D-005 — Basket optional, store-list can stand alone · status: accepted
+## Monorepo Revamp & Household Inventory ADRs
 
-**Context.** User described baskets ("compra de mercado") as a way to group several store-lists into one shopping trip, but also said individual store-lists should exist without a basket.
+### D-013 — Cross-platform monorepo with `spec/` authority hierarchy · status: accepted
 
-**Decision.** A `StoreList` has an optional `basketId`. The Baskets view lists both baskets and standalone store-lists in one place.
+**Context.** Project is expanding to mirror `interval-timer`: `web/` active first, `android/` and `ios/` planned next, and optional `backend/` later. The initial prototype suffered documentation drift across `AGENTS.md`, `README.md`, and code.
+
+**Decision.** Restructure into `spec/`, `web/`, `android/`, `ios/`, and `docs/`. Enforce a strict authority hierarchy: `spec/schema.json` (canonical structure), `spec/test-vectors.json` (canonical pure-domain behavior), and `spec/rules.md` (explanatory index). Keep root `vercel.json` targeting `web/` (`outputDirectory: web/dist`) so deploys stay self-contained and rollback-safe.
 
 **Consequences.**
-- Slight UI complexity (two list types in one view) for the flexibility the user asked for.
-- Data model is uniform — one `storeLists` array, a `baskets` array. No "orphan vs nested" branching in code.
-- A store-list can later be re-parented to a basket with one field change.
+- Any future Android/iOS client validates domain parity against `spec/test-vectors.json`.
+- CI runs `npm --prefix web test` (Ajv schema check + test vectors) on every PR.
 
 ---
 
-## D-006 — Templates deferred · status: accepted
+### D-014 — Clean-slate IndexedDB (`lista-de-compra`) + PWA + selective JSON backup · status: accepted
 
-**Context.** "Reuse this list" came up as a feature. The user chose to defer it; they want the simpler model first and will revisit when the friction of repeating a shop is felt.
+**Context.** A household inventory journal plus multi-store catalog risks hitting `localStorage`'s 5 MiB limit and stalls the main thread on synchronous `JSON.stringify` per tap. iOS Safari purges non-PWA browser storage after 7 days of inactivity.
 
-**Decision.** No template entity in v1. When added later, "new from past list" can be implemented as a clone of an existing `StoreList` or `Basket` — no new entity required.
+**Decision.** Reset cleanly without migrating old `localStorage` data (`ldc:v1`). Persist state (`schemaVersion: 1`) to IndexedDB (`lista-de-compra`) behind an async adapter in `web/src/storage/`, call `navigator.storage.persist()`, ship a PWA manifest + icons, surface write errors in a persistent banner, and support selective JSON export/import validated by Ajv.
 
 **Consequences.**
-- Less to build now.
-- Revisit when the user feels the friction. Adding clone is a few lines on top of the existing actions.
+- Removes the 5 MiB cliff and silent `QuotaExceededError` data loss.
+- Full portability across devices before any backend sync exists.
+- Legacy `ldc:v1` stays untouched in `localStorage` for safe rollback.
 
 ---
 
-## D-007 — React Router for deep linking · status: accepted
+### D-015 — Exact integer pricing (`priceMinor`) and unit/gram quantities · status: accepted
 
-**Context.** After building the SPA with Zustand view switching, users wanted direct URL access to specific lists, products, and settings for bookmarking and sharing.
+**Context.** IEEE-754 floating-point math causes drift across JS, Kotlin, and Swift (`0.1 + 0.2 !== 0.3`), breaking `stock === 0` restock checks and receipt subtotals. Produce/bulk items are weighed rather than counted as fractional units.
 
-**Decision.** Add `react-router-dom` v6 with routes: `/` (lists), `/lists/:id` (detail), `/lists/:id/scanner`, `/products`, `/products/new`, `/products/:barcode`, `/settings`. Keep single-file `App.tsx` for simplicity.
+**Decision.** Store prices as integer minor units (`priceMinor`, 2 decimal places). Give products/groups `unitKind: 'unit' | 'weight'`: `'unit'` stores whole units priced per 1 unit; `'weight'` stores whole grams priced per 1 kg (`subtotal = Math.round((grams * priceMinor) / 1000)`). Snapshot `unitPriceMinor` onto every `ListItem`.
 
 **Consequences.**
-- Direct URLs work for all views.
-- Browser back/forward buttons work.
-- Slight bundle increase (~15KB gzipped).
-- Can migrate to file-based routing later if app grows.
+- Identical deterministic arithmetic on Web, Android, and iOS.
+- Editing catalog prices never mutates historical receipt totals.
 
 ---
 
-## D-008 — shadcn/ui component library · status: accepted
+### D-016 — Pure derived inventory projection & `stocktake = 0` barrier · status: accepted
 
-**Context.** Custom autocomplete, modal, and form components were becoming inconsistent and hard to maintain. Visual polish matters for MVP.
+**Context.** Mutating a `currentStock` counter directly when editing finished lists risks double-counting or ghost stock. Conversely, letting an older receipt edit after confirming "out of stock (0)" resurrect stock breaks user trust.
 
-**Decision.** Adopt shadcn/ui (Radix UI + Tailwind) — copy-paste components into `src/components/ui/`. Installed: Button, Input, Textarea, Label, Dialog, Checkbox, Select, Separator, Badge. Added `class-variance-authority`, `clsx`, `tailwind-merge`, `lucide-react`.
+**Decision.** Compute stock purely via `computeStock(finishedLists, inventoryEvents)`: finished, non-archived list items (`in_cart` + `includeInStock`) contribute synthetic `purchase` events anchored to `list.finishedAt`; manual events (`consume`, `adjust`, `stocktake`) are append-only. Sort deterministically by `(timestamp, seq, id)` and clamp `consume` to `max(0, running)` per step. `stocktake` acts as a timestamped barrier; editing a finished list older than a product's latest `stocktake` surfaces an explicit warning without resurrecting current stock.
 
 **Consequences.**
-- Consistent, accessible components out of the box.
-- Bundle size increase (~50KB gzipped) but replaces custom implementations.
-- Components are owned — can customize without fighting library API.
-- No version lock-in since code is local.
+- Editing or deleting finished lists recalculates stock with zero double-counting.
+- Every balance is explainable via a chronological activity timeline.
 
 ---
 
-## D-009 — List state machine (preparing/shopping/reviewed) · status: accepted
+### D-017 — `ProductGroup` never enters `in_cart`; multi-variant materialization · status: accepted
 
-**Context.** Users wanted to track list lifecycle: planning at home, actively shopping in store, reviewing after.
+**Context.** Allowing abstract groups like "Milk" directly into `in_cart` leaves finished lists with no concrete `productId` for inventory and breaks when buying two different brands on one planned slot.
 
-**Decision.** Add `state: 'preparing' | 'shopping' | 'reviewed'` to `StoreList`. Default is `preparing`. UI: badge in lists, dropdown in detail, cycle button in lists view.
+**Decision.** Enforce via `spec/schema.json` `oneOf` that `kind: 'group'` items only allow `status: 'planned' | 'discarded'` and `cartQty: 0`. Scanning or picking a concrete `Product` belonging to an open planned `ProductGroup` creates/increments a concrete row tagged with `plannedGroupId` and reduces the placeholder's remaining `plannedQty` (hiding the placeholder once fulfilled).
 
 **Consequences.**
-- Enables filtering by state.
-- Simple 3-state machine, no complex transitions needed.
-- Can add timestamps per state later if needed.
+- Mixed-brand fulfillment (e.g., 1 Colanta + 1 Alquería for planned 2× Milk) works cleanly and sums to the group's inventory.
+- Every `in_cart` item always references a concrete `Product`.
 
 ---
 
-## D-010 — Smart deduplication by barcode or exact name · status: accepted
+### D-018 — Native `<dialog>` & pruned dependency footprint · status: accepted
 
-**Context.** Adding the same product multiple times (scan, then manual entry, then scan again) created duplicates.
+**Context.** The initial prototype carried 6 Radix packages, `class-variance-authority`, and an unimported `tailwindcss-animate` for trivial HTML controls (`<label>`, `<hr>`, `<input type="checkbox">`, `<select>`).
 
-**Decision.** In `addItem`, check existing items by barcode OR case-insensitive exact name match. If found, increment `qty` instead of adding new item. Applies to manual entry, autocomplete selection, and scanner.
-
-**Consequences.**
-- No duplicate items in lists.
-- Quantity reflects actual intent.
-- Edge case: different products with same name (rare) will merge — acceptable for personal use.
-
----
-
-## D-011 — Import/Export moved to Settings · status: accepted
-
-**Context.** Import/Export buttons cluttered the Products view.
-
-**Decision.** Move to `/settings` page with radio for products/lists, merge/replace checkbox, and export buttons for JSON/CSV.
+**Decision.** Remove all `@radix-ui/*`, `cva`, and `tailwindcss-animate`. Implement `Modal` using the native `<dialog>` element (`showModal()`, `closedby="any"` + Safari pointer-outside fallback, `overscroll-behavior: contain`) and `UndoToast` with a fixed accessible ARIA live region.
 
 **Consequences.**
-- Products view focuses on catalog management.
-- Settings becomes the "data management" page.
-- One extra navigation step for import/export.
-
----
-
-## D-012 — Item quantity inline controls with modal delete · status: accepted
-
-**Context.** Removing items via X button was accidental; no way to decrement quantity.
-
-**Decision.** Add +/- buttons per item row. Decrementing below 1 opens a shadcn/ui Dialog confirmation. Trashcan icon also opens same modal.
-
-**Consequences.**
-- Intentional quantity adjustment.
-- Accidental removal prevented by modal.
-- Visual consistency with shadcn/ui Dialog.
+- Smaller bundle, zero dead CSS/animations, standard browser focus handling and Esc/back-gesture dismissal.
