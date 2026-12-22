@@ -1,13 +1,13 @@
-import type { AppStateV2, ExportBundleV2, ExportSection } from './types'
+import type { AppState, ExportBundle, ExportSection } from './types'
 
 export function buildExportBundle(
-  state: AppStateV2,
+  state: AppState,
   sections: ExportSection[],
   exportedAt: string,
-): ExportBundleV2 {
+): ExportBundle {
   const uniqueSections = Array.from(new Set(sections))
-  const bundle: ExportBundleV2 = {
-    schemaVersion: 2,
+  const bundle: ExportBundle = {
+    schemaVersion: 1,
     exportedAt,
     sections: uniqueSections,
   }
@@ -30,7 +30,7 @@ export function buildExportBundle(
 }
 
 export type ParseImportResult =
-  | { ok: true; bundle: ExportBundleV2 }
+  | { ok: true; bundle: ExportBundle }
   | { ok: false; code: 'invalid_json' | 'unsupported_schema_version' | 'invalid_bundle' }
 
 export function parseExportBundle(raw: string | unknown): ParseImportResult {
@@ -48,7 +48,7 @@ export function parseExportBundle(raw: string | unknown): ParseImportResult {
   }
 
   const record = parsed as Record<string, unknown>
-  if (record.schemaVersion !== 2) {
+  if (record.schemaVersion !== 1) {
     return { ok: false, code: 'unsupported_schema_version' }
   }
 
@@ -63,7 +63,7 @@ export function parseExportBundle(raw: string | unknown): ParseImportResult {
     return { ok: false, code: 'invalid_bundle' }
   }
 
-  return { ok: true, bundle: record as unknown as ExportBundleV2 }
+  return { ok: true, bundle: record as unknown as ExportBundle }
 }
 
 function mergeById<T extends { id: string }>(existing: T[], incoming: T[]): T[] {
@@ -74,12 +74,12 @@ function mergeById<T extends { id: string }>(existing: T[], incoming: T[]): T[] 
 }
 
 export function applyExportBundle(
-  state: AppStateV2,
-  bundle: ExportBundleV2,
+  state: AppState,
+  bundle: ExportBundle,
   sectionsToApply: ExportSection[],
   mode: 'merge' | 'replace',
-): AppStateV2 {
-  const next: AppStateV2 = { ...state }
+): AppState {
+  const next: AppState = { ...state }
 
   if (sectionsToApply.includes('settings_entities') && bundle.sections.includes('settings_entities')) {
     if (bundle.settings) {

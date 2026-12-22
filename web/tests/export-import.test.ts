@@ -37,7 +37,7 @@ describe('Selective export/import & trips', () => {
     expect(useAppStore.getState().data.lists).toHaveLength(1)
   })
 
-  it('rejects legacy v1 JSON payloads without mutating state', () => {
+  it('rejects incompatible payloads without schemaVersion: 1 without mutating state', () => {
     const store = useAppStore.getState()
     store.createStore('Carulla')
     const res = store.importJson(JSON.stringify({ products: {}, lists: [] }), ['settings_entities'], 'replace')

@@ -258,8 +258,8 @@ export const en: TranslationDict = {
     importReplace: 'Replace selected sections',
     importSuccess: 'Backup imported successfully.',
     importErrorInvalidJson: 'The file is not valid JSON.',
-    importErrorVersion: 'Incompatible schema version. Legacy v1 backups are not supported in v2.',
-    importErrorBundle: 'The file does not match the v2 backup format.',
+    importErrorVersion: 'Incompatible schema version. This backup does not match the current format.',
+    importErrorBundle: 'The file does not match the expected backup format.',
     importSelectSection: 'Select at least one section.',
     diagnosticsTitle: 'Local diagnostics',
     storageBackend: 'Storage backend',
@@ -270,6 +270,6 @@ export const en: TranslationDict = {
     noScannerError: 'No recent errors',
     unknown: 'Unknown',
     fullBackup: 'Full backup (1 tap)',
-    v2Notice: 'This app stores data locally in IndexedDB (ldc-v2). Add it to your Home Screen on iOS/Android to prevent the browser from clearing inactive site data.',
+    storageNotice: 'This app stores data locally in IndexedDB. Add it to your Home Screen on iOS/Android to prevent the browser from clearing inactive site data.',
   },
 }

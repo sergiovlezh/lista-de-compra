@@ -15,7 +15,7 @@ import {
   resolveScan,
   restoreItem,
   toggleItemCheck,
-  type AppStateV2,
+  type AppState,
   type ArchiveResult,
   type ExportSection,
   type InventoryEvent,
@@ -47,7 +47,7 @@ export interface UndoEntry {
 }
 
 export interface AppStoreState {
-  data: AppStateV2
+  data: AppState
   hydrated: boolean
   persistenceError: string | null
   lastScannerError: string | null
@@ -175,7 +175,7 @@ export interface AppStoreState {
 
 const initialSeed = createInitialState()
 
-function persistState(next: AppStateV2, set: (partial: Partial<AppStoreState>) => void): void {
+function persistState(next: AppState, set: (partial: Partial<AppStoreState>) => void): void {
   void saveAppState(next).then((res) => {
     if (!res.ok) {
       set({ persistenceError: res.error ?? 'Failed to save data' })
@@ -187,8 +187,8 @@ function persistState(next: AppStateV2, set: (partial: Partial<AppStoreState>) =
 
 export const useAppStore = create<AppStoreState>()((set, get) => {
   const commit = (
-    updater: (data: AppStateV2) => AppStateV2,
-    undo?: { message: string; previousData: AppStateV2 },
+    updater: (data: AppState) => AppState,
+    undo?: { message: string; previousData: AppState },
   ) => {
     const prev = get().data
     const next = updater(prev)

@@ -6,51 +6,51 @@ Format per entry: **Context** / **Decision** / **Consequences**. Status: `accept
 
 ---
 
-## Legacy v1 ADRs
+## Initial Prototype ADRs
 
 ### D-001 — Single-page app, no router · status: superseded (by D-007)
 Replaced by React Router for direct URLs and browser history.
 
 ### D-002 — Zustand over Redux or plain Context · status: accepted
-Lightweight shared state with zero provider boilerplate. In v2, domain logic is extracted into pure modules under `web/src/domain/` and Zustand acts as a thin reactive wrapper over the persistence adapter.
+Lightweight shared state with zero provider boilerplate. In the revamp, domain logic is extracted into pure modules under `web/src/domain/` and Zustand acts as a thin reactive wrapper over the persistence adapter.
 
 ### D-003 — Html5-QRCode for scanning · status: accepted
-Single cross-browser library covering iOS Safari and Android Chrome. In v2, isolated behind `web/src/components/BarcodeScanner.tsx` so it can be swapped cleanly if needed, with fixes for `AudioContext` leaks, async teardown, continuous debounce mode, and error classification.
+Single cross-browser library covering iOS Safari and Android Chrome. In the revamp, isolated behind `web/src/components/BarcodeScanner.tsx` so it can be swapped cleanly if needed, with fixes for `AudioContext` leaks, async teardown, continuous debounce mode, and error classification.
 
 ### D-004 — Tailwind v4 via Vite plugin · status: accepted
 Zero JS config; theme tokens defined via `@theme` CSS variables in `web/src/index.css`.
 
 ### D-005 — Basket optional, store-list can stand alone · status: accepted
-Evolved into `Trip` (`StoreList.tripId: string | null`) in v2.
+Evolved into `Trip` (`StoreList.tripId: string | null`).
 
 ### D-006 — Templates deferred · status: accepted
-Restock suggestions from household inventory replace the need for manual templates in v2.
+Restock suggestions from household inventory replace the need for manual templates.
 
 ### D-007 — React Router for deep linking · status: accepted
 Direct URLs for lists, inventory, trips, catalog, and settings, including a catch-all 404 route.
 
 ### D-008 — shadcn/ui component library · status: superseded (by D-018)
-Pruned in v2 to reduce wrapper bloat; native `<dialog>` and semantic HTML controls replace 6 Radix packages, `cva`, and unused `tailwindcss-animate`.
+Pruned in the revamp to reduce wrapper bloat; native `<dialog>` and semantic HTML controls replace 6 Radix packages, `cva`, and unused `tailwindcss-animate`.
 
 ### D-009 — List state machine (preparing/shopping/reviewed) · status: superseded (by D-016 / spec/rules.md)
-Replaced in v2 with 3 clear states: `planned`, `in_progress`, and `finished` (read-only with explicit Edit mode).
+Replaced with 3 clear states: `planned`, `in_progress`, and `finished` (read-only with explicit Edit mode).
 
 ### D-010 — Smart deduplication by barcode or exact name · status: superseded (by D-017)
 Replaced by UUID-keyed `Product` with optional `barcodes[]`, per-recipient list row identity, and `ProductGroup` materialization.
 
 ### D-011 — Import/Export moved to Settings · status: accepted
-Retained in v2 `/settings`, upgraded to selective JSON bundles (`settings_entities` and/or `history`) validated against `spec/schema.json`.
+Retained in `/settings`, upgraded to selective JSON bundles (`settings_entities` and/or `history`) validated against `spec/schema.json`.
 
 ### D-012 — Item quantity inline controls with modal delete · status: accepted
-Retained and expanded in v2 with separate `plannedQty`/`cartQty`, whole-gram input for weight products, and Undo toast support.
+Retained and expanded with separate `plannedQty`/`cartQty`, whole-gram input for weight products, and Undo toast support.
 
 ---
 
-## v2 Monorepo & Household Inventory ADRs
+## Monorepo Revamp & Household Inventory ADRs
 
 ### D-013 — Cross-platform monorepo with `spec/` authority hierarchy · status: accepted
 
-**Context.** Project is expanding to mirror `interval-timer`: `web/` active first, `android/` and `ios/` planned next, and optional `backend/` later. v1 suffered documentation drift across `AGENTS.md`, `README.md`, and code.
+**Context.** Project is expanding to mirror `interval-timer`: `web/` active first, `android/` and `ios/` planned next, and optional `backend/` later. The initial prototype suffered documentation drift across `AGENTS.md`, `README.md`, and code.
 
 **Decision.** Restructure into `spec/`, `web/`, `android/`, `ios/`, and `docs/`. Enforce a strict authority hierarchy: `spec/schema.json` (canonical structure), `spec/test-vectors.json` (canonical pure-domain behavior), and `spec/rules.md` (explanatory index). Keep root `vercel.json` targeting `web/` (`outputDirectory: web/dist`) so deploys stay self-contained and rollback-safe.
 
@@ -60,11 +60,11 @@ Retained and expanded in v2 with separate `plannedQty`/`cartQty`, whole-gram inp
 
 ---
 
-### D-014 — Clean-slate IndexedDB (`ldc-v2`) + PWA + selective JSON backup · status: accepted
+### D-014 — Clean-slate IndexedDB (`lista-de-compra`) + PWA + selective JSON backup · status: accepted
 
 **Context.** A household inventory journal plus multi-store catalog risks hitting `localStorage`'s 5 MiB limit and stalls the main thread on synchronous `JSON.stringify` per tap. iOS Safari purges non-PWA browser storage after 7 days of inactivity.
 
-**Decision.** Reset cleanly without migrating `ldc:v1`. Persist v2 state (`schemaVersion: 2`) to IndexedDB (`ldc-v2`) behind an async adapter in `web/src/storage/`, call `navigator.storage.persist()`, ship a PWA manifest + icons, surface write errors in a persistent banner, and support selective JSON export/import validated by Ajv.
+**Decision.** Reset cleanly without migrating old `localStorage` data (`ldc:v1`). Persist state (`schemaVersion: 1`) to IndexedDB (`lista-de-compra`) behind an async adapter in `web/src/storage/`, call `navigator.storage.persist()`, ship a PWA manifest + icons, surface write errors in a persistent banner, and support selective JSON export/import validated by Ajv.
 
 **Consequences.**
 - Removes the 5 MiB cliff and silent `QuotaExceededError` data loss.
@@ -111,7 +111,7 @@ Retained and expanded in v2 with separate `plannedQty`/`cartQty`, whole-gram inp
 
 ### D-018 — Native `<dialog>` & pruned dependency footprint · status: accepted
 
-**Context.** v1 carried 6 Radix packages, `class-variance-authority`, and an unimported `tailwindcss-animate` for trivial HTML controls (`<label>`, `<hr>`, `<input type="checkbox">`, `<select>`).
+**Context.** The initial prototype carried 6 Radix packages, `class-variance-authority`, and an unimported `tailwindcss-animate` for trivial HTML controls (`<label>`, `<hr>`, `<input type="checkbox">`, `<select>`).
 
 **Decision.** Remove all `@radix-ui/*`, `cva`, and `tailwindcss-animate`. Implement `Modal` using the native `<dialog>` element (`showModal()`, `closedby="any"` + Safari pointer-outside fallback, `overscroll-behavior: contain`) and `UndoToast` with a fixed accessible ARIA live region.
 

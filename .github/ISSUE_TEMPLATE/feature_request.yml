@@ -50,7 +50,7 @@ body:
     attributes:
       label: Checklist
       options:
-        - label: This fits the current v2 scope (local-first / IndexedDB / PWA, single device)
+        - label: This fits the current scope (local-first / IndexedDB / PWA, single device)
           required: true
         - label: I'm willing to implement this or help test it
           required: false

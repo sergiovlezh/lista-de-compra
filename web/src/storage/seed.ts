@@ -1,4 +1,4 @@
-import type { AppStateV2, Locale } from '../domain/types'
+import type { AppState, Locale } from '../domain/types'
 import { createId, nowIso } from '../domain/types'
 
 export function detectInitialLocale(): Locale {
@@ -8,10 +8,10 @@ export function detectInitialLocale(): Locale {
   return 'es'
 }
 
-export function createInitialState(locale: Locale = detectInitialLocale()): AppStateV2 {
+export function createInitialState(locale: Locale = detectInitialLocale()): AppState {
   const ts = nowIso()
   return {
-    schemaVersion: 2,
+    schemaVersion: 1,
     settings: {
       locale,
       currency: locale === 'es' ? 'COP' : 'USD',

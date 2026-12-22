@@ -1,5 +1,5 @@
 {
-  "specVersion": "2.0",
+  "specVersion": "1.0",
   "vectors": [
     {
       "id": "money-01",
@@ -485,7 +485,7 @@
     {
       "id": "export-01",
       "module": "export",
-      "description": "Legacy v1 payload without schemaVersion: 2 is rejected",
+      "description": "Payload without schemaVersion: 1 is rejected",
       "input": { "products": {}, "lists": [] },
       "expected": { "ok": false, "code": "unsupported_schema_version" }
     },

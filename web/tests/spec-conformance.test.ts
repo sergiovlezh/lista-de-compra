@@ -34,7 +34,7 @@ const ajv = new Ajv2020({ allErrors: true, strict: false })
 addFormats(ajv)
 const validateAppState = ajv.compile(schema)
 const validateExportBundle = ajv.compile({
-  $ref: `${schema.$id}#/$defs/ExportBundleV2`,
+  $ref: `${schema.$id}#/$defs/ExportBundle`,
   $defs: schema.$defs,
 })
 
@@ -79,7 +79,7 @@ describe('spec/schema.json validation', () => {
     expect(validateAppState(state)).toBe(false)
   })
 
-  it('validates selective ExportBundleV2', () => {
+  it('validates selective ExportBundle', () => {
     const state = createInitialState('es')
     const bundle = buildExportBundle(state, ['settings_entities'], '2026-12-21T10:00:00.000Z')
     const ok = validateExportBundle(bundle)

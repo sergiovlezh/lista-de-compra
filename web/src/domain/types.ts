@@ -142,8 +142,8 @@ export type InventoryEvent =
       note?: string
     }
 
-export interface AppStateV2 {
-  schemaVersion: 2
+export interface AppState {
+  schemaVersion: 1
   settings: Settings
   stores: Store[]
   recipients: Recipient[]
@@ -154,8 +154,8 @@ export interface AppStateV2 {
   inventoryEvents: InventoryEvent[]
 }
 
-export interface ExportBundleV2 {
-  schemaVersion: 2
+export interface ExportBundle {
+  schemaVersion: 1
   exportedAt: string
   sections: ExportSection[]
   settings?: Settings

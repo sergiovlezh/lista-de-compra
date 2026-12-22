@@ -6,7 +6,7 @@
 
 - Active platform: **`web/`** (React 18 + Vite 5 + TypeScript 5 + Tailwind v4 + Zustand 5 + Vitest + PWA)
 - Planned platforms: **`android/`**, **`ios/`** (placeholders pointing to `spec/`)
-- Future (out of scope for v2): `backend/` for multi-device sync and shared households
+- Future (out of scope): `backend/` for multi-device sync and shared households
 
 ## Repo & Branch Workflow
 
@@ -27,7 +27,7 @@ lista-de-compra/
 │   ├── public/            # PWA manifest, favicon, app icons
 │   ├── src/
 │   │   ├── domain/        # Pure TS logic (NO React/Zustand/DOM imports)
-│   │   ├── storage/       # IndexedDB adapter (ldc-v2) + v2 seed + validation
+│   │   ├── storage/       # IndexedDB adapter (lista-de-compra) + seed + validation
 │   │   ├── store/         # Thin Zustand store + undo entry + error flags
 │   │   ├── i18n/          # Extensible typed locale catalogs (es, en)
 │   │   ├── components/    # Reusable UI (native <dialog>, BarcodeScanner, Qty/Price inputs)
@@ -40,7 +40,7 @@ lista-de-compra/
 
 ## Spec Authority Hierarchy
 
-1. `spec/schema.json` — sole canonical data shape (`schemaVersion: 2`).
+1. `spec/schema.json` — sole canonical data shape (`schemaVersion: 1`).
 2. `spec/test-vectors.json` — sole canonical behavioral contract for pure domain operations.
 3. `spec/rules.md` — concise explanatory reference linking to schema definitions and vector IDs.
 
@@ -59,7 +59,7 @@ Run all commands from repo root:
 
 ## Key Domain Invariants
 
-- **Clean-slate v2 storage:** IndexedDB `ldc-v2` with `schemaVersion: 2`. Do not read or migrate legacy `localStorage` `ldc:v1`.
+- **Clean-slate storage:** IndexedDB `lista-de-compra` with `schemaVersion: 1`. Do not read or migrate legacy `localStorage` data (`ldc:v1`).
 - **Exact integer math:** Prices are integer minor units (`priceMinor`, 2 decimal places). Quantities use `unitKind: 'unit' | 'weight'`: whole units (`qty * priceMinor`) or whole grams (`Math.round((grams * priceMinor) / 1000)` where price is per `1 kg`).
 - **`ProductGroup` never enters `in_cart`:** Only concrete `Product` items enter the cart. Fulfilling a planned `ProductGroup` creates/increments concrete rows tagged with `plannedGroupId`.
 - **Pure derived inventory:** `computeStock(finishedLists, inventoryEvents)` derives purchases from `in_cart` + `includeInStock` items on finished, non-archived lists (anchored to `finishedAt`) plus manual `consume` / `adjust` / `stocktake` events ordered by `(timestamp, seq, id)`.

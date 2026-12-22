@@ -1,9 +1,9 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://lista-de-compra.local/spec/schema.json",
-  "title": "Lista de Compra v2 — Canonical Domain Schema",
+  "title": "Lista de Compra — Canonical Domain Schema",
   "type": "object",
-  "$ref": "#/$defs/AppStateV2",
+  "$ref": "#/$defs/AppState",
   "$defs": {
     "Uuid": {
       "type": "string",
@@ -315,7 +315,7 @@
         }
       ]
     },
-    "AppStateV2": {
+    "AppState": {
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -330,7 +330,7 @@
         "inventoryEvents"
       ],
       "properties": {
-        "schemaVersion": { "const": 2 },
+        "schemaVersion": { "const": 1 },
         "settings": { "$ref": "#/$defs/Settings" },
         "stores": {
           "type": "array",
@@ -362,12 +362,12 @@
         }
       }
     },
-    "ExportBundleV2": {
+    "ExportBundle": {
       "type": "object",
       "additionalProperties": false,
       "required": ["schemaVersion", "exportedAt", "sections"],
       "properties": {
-        "schemaVersion": { "const": 2 },
+        "schemaVersion": { "const": 1 },
         "exportedAt": { "$ref": "#/$defs/IsoDateTime" },
         "sections": {
           "type": "array",

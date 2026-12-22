@@ -110,7 +110,7 @@ export function SettingsView() {
             </select>
           </div>
         </div>
-        <p className="rounded-xl bg-info-light/60 p-3 text-xs text-text-muted">{dict.settings.v2Notice}</p>
+        <p className="rounded-xl bg-info-light/60 p-3 text-xs text-text-muted">{dict.settings.storageNotice}</p>
       </section>
 
       <section className="rounded-2xl border border-border bg-surface p-4 shadow-sm space-y-3">

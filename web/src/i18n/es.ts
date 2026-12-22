@@ -256,8 +256,8 @@ export const es = {
     importReplace: 'Reemplazar secciones seleccionadas',
     importSuccess: 'Respaldo importado correctamente.',
     importErrorInvalidJson: 'El archivo no es un JSON válido.',
-    importErrorVersion: 'Versión de esquema incompatible. Los respaldos v1 no son compatibles con v2.',
-    importErrorBundle: 'El archivo no cumple con el formato de respaldo v2.',
+    importErrorVersion: 'Versión de esquema incompatible. Este respaldo no corresponde al formato actual.',
+    importErrorBundle: 'El archivo no cumple con el formato de respaldo esperado.',
     importSelectSection: 'Selecciona al menos una sección.',
     diagnosticsTitle: 'Diagnóstico local',
     storageBackend: 'Motor de almacenamiento',
@@ -268,7 +268,7 @@ export const es = {
     noScannerError: 'Sin errores recientes',
     unknown: 'Desconocido',
     fullBackup: 'Respaldo completo (1 toque)',
-    v2Notice: 'Esta app guarda los datos localmente en IndexedDB (ldc-v2). Instala la app en tu pantalla de inicio en iPhone/Android para evitar que el navegador limpie datos tras inactividad.',
+    storageNotice: 'Esta app guarda los datos localmente en IndexedDB. Instala la app en tu pantalla de inicio en iPhone/Android para evitar que el navegador limpie datos tras inactividad.',
   },
 }
 

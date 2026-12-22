@@ -1,7 +1,7 @@
-# Lista de Compra — Shared Domain Specification (`v2.0`)
+# Lista de Compra — Shared Domain Specification (`v1.0`)
 
 Authority hierarchy:
-1. [`schema.json`](schema.json) — sole canonical structural contract (`schemaVersion: 2`).
+1. [`schema.json`](schema.json) — sole canonical structural contract (`schemaVersion: 1`).
 2. [`test-vectors.json`](test-vectors.json) — sole canonical behavioral contract for pure domain logic.
 3. This document — concise explanatory index linking rules to schema definitions and vector IDs.
 
@@ -99,5 +99,5 @@ All domain identifiers and enums are canonical and locale-independent. UI labels
 - **Default `Recipient` guard:** Exactly one non-archived `Recipient` must have `isDefault === true`. Archiving the default recipient is rejected with `{ ok: false, code: 'cannot_archive_default_recipient' }` until another active recipient is promoted.
 - **Historical integrity:** Archived `Store`, `Recipient`, `Product`, and `ProductGroup` remain resolvable by ID on existing lists and timelines, but are excluded from autocomplete and restock suggestions.
 - **Archived finished list:** Archiving a `finished` list removes its synthetic `purchase` events from `computeStock`.
-- **Selective JSON export (`ExportBundleV2`):** Supports `sections: ['settings_entities']`, `['history']`, or both. Import validates `schemaVersion === 2` strictly against `schema.json` and rejects legacy `v1` payloads.
+- **Selective JSON export (`ExportBundle`):** Supports `sections: ['settings_entities']`, `['history']`, or both. Import validates `schemaVersion === 1` strictly against `schema.json` and rejects incompatible payloads.
 - **Vectors:** `archive-01`, `archive-02`, `export-01`, `export-02`.

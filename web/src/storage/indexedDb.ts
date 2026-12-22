@@ -1,6 +1,6 @@
-import type { AppStateV2 } from '../domain/types'
+import type { AppState } from '../domain/types'
 
-const DB_NAME = 'ldc-v2'
+const DB_NAME = 'lista-de-compra'
 const DB_VERSION = 1
 const STORE_NAME = 'state'
 const ROOT_KEY = 'root'
@@ -12,7 +12,7 @@ export interface StorageDiagnostics {
   backend: 'indexeddb' | 'memory'
 }
 
-let memoryFallback: AppStateV2 | null = null
+let memoryFallback: AppState | null = null
 
 function hasIndexedDb(): boolean {
   return typeof globalThis !== 'undefined' && typeof globalThis.indexedDB !== 'undefined'
@@ -32,11 +32,11 @@ function openDatabase(): Promise<IDBDatabase> {
   })
 }
 
-export function isValidAppStateV2(value: unknown): value is AppStateV2 {
+export function isValidAppState(value: unknown): value is AppState {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return false
   const v = value as Record<string, unknown>
   return (
-    v.schemaVersion === 2 &&
+    v.schemaVersion === 1 &&
     typeof v.settings === 'object' &&
     v.settings !== null &&
     Array.isArray(v.stores) &&
@@ -60,7 +60,7 @@ export async function requestPersistentStorage(): Promise<boolean | null> {
   return null
 }
 
-export async function loadAppState(): Promise<{ state: AppStateV2 | null; error: string | null }> {
+export async function loadAppState(): Promise<{ state: AppState | null; error: string | null }> {
   if (!hasIndexedDb()) {
     return { state: memoryFallback, error: null }
   }
@@ -79,7 +79,7 @@ export async function loadAppState(): Promise<{ state: AppStateV2 | null; error:
       if (value === undefined || value === null) {
         return { state: null, error: null }
       }
-      if (!isValidAppStateV2(value)) {
+      if (!isValidAppState(value)) {
         return { state: null, error: 'Corrupt or incompatible stored schema' }
       }
       return { state: value, error: null }
@@ -94,7 +94,7 @@ export async function loadAppState(): Promise<{ state: AppStateV2 | null; error:
   }
 }
 
-export async function saveAppState(state: AppStateV2): Promise<{ ok: boolean; error: string | null }> {
+export async function saveAppState(state: AppState): Promise<{ ok: boolean; error: string | null }> {
   if (!hasIndexedDb()) {
     memoryFallback = state
     return { ok: true, error: null }

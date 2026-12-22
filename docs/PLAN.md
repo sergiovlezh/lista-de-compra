@@ -1,23 +1,23 @@
-# Plan — `lista-de-compra` v2
+# Plan — `lista-de-compra`
 
-Cross-platform local-first household shopping list and pantry inventory tracker. Source of truth for v2 phases across PRs.
+Cross-platform local-first household shopping list and pantry inventory tracker. Source of truth for the monorepo revamp phases.
 
 ---
 
-## PR 1 — `feat/v2-scaffold-and-spec` (Monorepo, Governance, `spec/`, `web/` Core) ✅
+## Phase 1 — Monorepo Scaffold, Governance, `spec/`, `web/` Core ✅
 
 - [x] Monorepo placeholders: `android/README.md`, `ios/README.md`
 - [x] Governance & CI: `AGENTS.md`, `README.md`, `docs/DECISIONS.md`, `docs/PLAN.md`, `.gitignore`, `vercel.json`, `.github/workflows/ci.yml`, PR template, issue templates
 - [x] Cross-platform spec: `spec/schema.json`, `spec/rules.md`, `spec/test-vectors.json`
 - [x] `web/` workspace with pruned deps, Vite + Vitest + Tailwind v4 + PWA manifest/icons
-- [x] Pure domain engine (`web/src/domain/*`), IndexedDB `ldc-v2` adapter (`web/src/storage/*`), bilingual `es`/`en` i18n (`web/src/i18n/*`)
+- [x] Pure domain engine (`web/src/domain/*`), IndexedDB (`lista-de-compra`) adapter (`web/src/storage/*`), bilingual `es`/`en` i18n (`web/src/i18n/*`)
 - [x] Conformance test suite (`web/tests/spec-conformance.test.ts`) passing Ajv schema checks & all test vectors
 
 **Verify:** `npm --prefix web test && npm --prefix web run build`
 
 ---
 
-## PR 2 — `feat/v2-web-shopping` (Shopping Flow, Hardened Scanner & Recipients) ✅
+## Phase 2 — Shopping Flow, Hardened Scanner & Recipients ✅
 
 - [x] Thin Zustand store (`web/src/store/useAppStore.ts`) with undo support & persistence error flag
 - [x] Core components: native `<dialog>` `Modal`, accessible `UndoToast`, `ErrorBoundary`, `BarcodeScanner`, `QtyInput`, `PriceInput`, `CatalogAutocomplete`
@@ -28,7 +28,7 @@ Cross-platform local-first household shopping list and pantry inventory tracker.
 
 ---
 
-## PR 3 — `feat/v2-web-inventory-trips-crud` (Inventory, Trips, CRUD, Backup & Diagnostics) ✅
+## Phase 3 — Inventory, Trips, CRUD, Backup & Diagnostics ✅
 
 - [x] `InventoryView`: Restock suggestions (`Por reponer`), expandable `ProductGroup` stock cards, `-1`/`+1`/exact adjust/`Marcar agotado (0)` with Undo, initial stock onboarding, activity history timeline drawer
 - [x] `TripsView` & `TripDetailView`: multi-store trip grouping, consolidated totals, cross-store recipient breakdown
@@ -40,7 +40,7 @@ Cross-platform local-first household shopping list and pantry inventory tracker.
 
 ---
 
-## Future (Out of Scope for v2)
+## Future (Out of Scope)
 
 - Native `android/` (Kotlin + Compose) implementing `spec/`
 - Native `ios/` (Swift + SwiftUI) implementing `spec/`

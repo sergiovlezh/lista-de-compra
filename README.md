@@ -2,11 +2,11 @@
 
 Local-first household shopping list and pantry inventory tracker built as a cross-platform monorepo anchored on a single domain specification ([`spec/`](spec/)). Zero backend, zero accounts, installable PWA on desktop, Android, and iOS.
 
-> **v2 revamp:** Clean-slate monorepo mirroring the `interval-timer` structure (`spec/`, `web/`, `android/`, `ios/`). Legacy `localStorage` `ldc:v1` data is not migrated; v2 persists to IndexedDB (`ldc-v2`, `schemaVersion: 2`).
+> **Monorepo revamp:** Clean-slate rebuild mirroring the `interval-timer` structure (`spec/`, `web/`, `android/`, `ios/`). Persists locally to IndexedDB (`lista-de-compra`, `schemaVersion: 1`); legacy `localStorage` data is not migrated.
 
 ---
 
-## Key Features (v2)
+## Key Features
 
 - **3-state shopping lists:** `planned` (from home with estimated total), `in_progress` (at the store with continuous barcode scanning), and `finished` (read-only with explicit Edit mode).
 - **3-state items with separate planned/cart quantities:** `planned`, `in_cart`, and `discarded` (struck through at bottom, restorable). Scan increments `cartQty` cleanly without off-by-one bugs.
@@ -25,7 +25,7 @@ Local-first household shopping list and pantry inventory tracker built as a cros
 
 | Platform | Tech Stack | Status | Notes |
 | --- | --- | --- | --- |
-| **Web** (`web/`) | React 18, Vite 5, TS 5, Tailwind v4, Zustand 5, Vitest | Active (v2) | Installable PWA, IndexedDB (`ldc-v2`), deployed on Vercel |
+| **Web** (`web/`) | React 18, Vite 5, TS 5, Tailwind v4, Zustand 5, Vitest | Active | Installable PWA, IndexedDB (`lista-de-compra`), deployed on Vercel |
 | **Android** (`android/`) | Kotlin, Jetpack Compose, Material 3, Room | Planned | See [`android/README.md`](android/README.md) |
 | **iOS** (`ios/`) | Swift, SwiftUI, SwiftData | Planned | See [`ios/README.md`](ios/README.md) |
 
@@ -63,8 +63,8 @@ npm --prefix web run build
 ## Documentation
 
 - [`spec/rules.md`](spec/rules.md) — cross-platform domain rules index
-- [`spec/schema.json`](spec/schema.json) — canonical JSON Schema (`schemaVersion: 2`)
+- [`spec/schema.json`](spec/schema.json) — canonical JSON Schema (`schemaVersion: 1`)
 - [`spec/test-vectors.json`](spec/test-vectors.json) — executable conformance test cases
-- [`docs/PLAN.md`](docs/PLAN.md) — v2 phased roadmap
+- [`docs/PLAN.md`](docs/PLAN.md) — phased roadmap
 - [`docs/DECISIONS.md`](docs/DECISIONS.md) — architectural decision records (ADRs)
 - [`AGENTS.md`](AGENTS.md) — agent-facing repository guide
