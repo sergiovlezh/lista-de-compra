@@ -1,67 +1,70 @@
 # Lista de Compra
 
-A shopping list tracker for one person, in the browser. Create lists per store, scan barcodes from your phone to add items, group multiple store visits into one shopping trip ("compra de mercado").
+Local-first household shopping list and pantry inventory tracker built as a cross-platform monorepo anchored on a single domain specification ([`spec/`](spec/)). Zero backend, zero accounts, installable PWA on desktop, Android, and iOS.
 
-![screenshot placeholder](docs/screenshot.png)
-
-> Add a real screenshot here when Phase 3 lands.
+> **v2 revamp:** Clean-slate monorepo mirroring the `interval-timer` structure (`spec/`, `web/`, `android/`, `ios/`). Legacy `localStorage` `ldc:v1` data is not migrated; v2 persists to IndexedDB (`ldc-v2`, `schemaVersion: 2`).
 
 ---
 
-## Features
+## Key Features (v2)
 
-- **Multiple lists per store** — each list belongs to a store because barcodes and prices can differ.
-- **List states** — track lists as *Preparando* (at home), *Comprando* (at store), *Finalizado* (paid/finishing), or *Revisado* (verified). State cycle button removed from overview; change state only from inside the list.
-- **Add by state** — products can only be added in Preparando or Comprando. Finalizado shows notice; Revisado is fully read-only.
-- **Smart scan in Comprando** — scanning a product already in the list marks it checked; new products add normally. Preparando keeps +1 behavior.
-- **Filter lists** — filter by state and date to find past shopping trips.
-- **Product catalog** — view all saved products, edit name/price/barcode, scan new barcodes.
-- **Smart deduplication** — adding the same product (by barcode or exact name) increments quantity instead of creating duplicates.
-- **Quantity controls** — increment/decrement item quantity inline (decrement at 1 asks to delete); tap the amount to type fractions like 0.5. Removing last item shows confirmation modal.
-- **Item totals** — see unit price × quantity for each line item.
-- **Edit items in list** — pencil button edits name and price; renames sync to catalog and all lists, price asks list-only vs new catalog price.
-- **Barcode scanning** — point your phone at a product, the app matches it to your stored products and adds it to the current list. Camera starts immediately on scan button click. Zoom slider appears when the device supports hardware zoom.
-- **Price history** — each product carries an `updatedAt`. When you scan and the price has changed, the app asks you whether to update.
-- **Import/Export** — import products or lists from JSON/CSV, export products only or everything (products + lists) as JSON/CSV.
-- **Direct URLs** — React Router enables deep linking to home, lists, products, or settings.
-- **Offline by design** — everything lives in your browser's `localStorage`. No account, no server, no sync (yet).
+- **3-state shopping lists:** `planned` (from home with estimated total), `in_progress` (at the store with continuous barcode scanning), and `finished` (read-only with explicit Edit mode).
+- **3-state items with separate planned/cart quantities:** `planned`, `in_cart`, and `discarded` (struck through at bottom, restorable). Scan increments `cartQty` cleanly without off-by-one bugs.
+- **Exact integer pricing & unit/weight support:** Prices stored at 2-decimal minor-unit precision; products can be tracked by whole units (`unit`) or whole grams (`weight`, priced per 1 kg — e.g. 700 g at \$5,000/kg = \$3,500).
+- **Optional `ProductGroup` hierarchy:** Plan generic staples (e.g. "Milk" or "Whole Milk") and fulfill them with any linked concrete variant brand in-store. Concrete items always enter the cart tagged with the planned group origin.
+- **Multi-store catalog & prices:** Products use UUIDs with optional multiple barcodes (supporting produce/bulk/manual items) and per-store last-known prices. Line items snapshot their purchase price so past receipts never mutate.
+- **Recipient cost & stock splits (`Para quién` / `For whom`):** Tag items for "Nosotros", "Mamá", etc. Switch between flat scanning view and recipient-grouped subtotal view (flagging unpriced items).
+- **Household inventory & restock suggestions:** Pure derived projection combining finished lists (`in_cart` + `includeInStock`) with manual `consume`, `adjust` (initial stock / corrections), and `stocktake = 0` ("Out of stock") checkpoints. Includes Undo and per-item activity history.
+- **Shopping trips (`Salidas`):** Optional grouping of multiple store lists into one shopping trip with consolidated totals and cross-store recipient breakdowns.
+- **Soft-archive CRUD:** Create, edit, archive, and restore Products, Product Groups, Stores, and Recipients without breaking historical lists.
+- **Bilingual (`es`/`en`), PWA & selective JSON backup:** Extensible locale catalogs, installable Home Screen PWA, and selective export/import (entities/settings and/or history) validated against `spec/schema.json`.
 
 ---
 
-## Tech stack
+## Platforms
 
-- **Vite + React + TypeScript** — fast scaffold, type safety
-- **Tailwind CSS v4** — via the official Vite plugin, no config file
-- **shadcn/ui** — accessible, customizable components (Radix UI + Tailwind)
-- **Zustand** — single store with localStorage persistence
-- **html5-qrcode** — barcode/QR scanning that works on iOS Safari too
-- **React Router v6** — client-side routing for direct URL access
-
-Decisions and tradeoffs are recorded in [`docs/DECISIONS.md`](docs/DECISIONS.md).
+| Platform | Tech Stack | Status | Notes |
+| --- | --- | --- | --- |
+| **Web** (`web/`) | React 18, Vite 5, TS 5, Tailwind v4, Zustand 5, Vitest | Active (v2) | Installable PWA, IndexedDB (`ldc-v2`), deployed on Vercel |
+| **Android** (`android/`) | Kotlin, Jetpack Compose, Material 3, Room | Planned | See [`android/README.md`](android/README.md) |
+| **iOS** (`ios/`) | Swift, SwiftUI, SwiftData | Planned | See [`ios/README.md`](ios/README.md) |
 
 ---
 
-## Setup
+## Repository Structure
 
-```sh
-npm install
-npm run dev
+```text
+lista-de-compra/
+├── spec/                  # Single source of truth (schema.json, test-vectors.json, rules.md)
+├── web/                   # Active web PWA (domain/, storage/, store/, i18n/, components/, views/)
+├── android/               # Planned native Android app placeholder
+├── ios/                   # Planned native iOS app placeholder
+└── docs/                  # Roadmap (PLAN.md) and ADRs (DECISIONS.md)
 ```
 
-Open the URL Vite shows (usually `http://localhost:5173`).
+---
+
+## Getting Started (Web)
+
+```sh
+npm --prefix web install
+npm --prefix web test
+npm --prefix web run dev
+```
+
+Build for production:
+
+```sh
+npm --prefix web run build
+```
 
 ---
 
 ## Documentation
 
-- [`docs/PLAN.md`](docs/PLAN.md) — the roadmap, phases, and Trello board spec
-- [`docs/DECISIONS.md`](docs/DECISIONS.md) — architectural decisions (ADRs)
-- [`AGENTS.md`](AGENTS.md) — agent-facing notes about the repo
-
----
-
-## Status
-
-**Phase 6 complete.** Lists with states, filtering, product catalog with full CRUD, smart deduplication, inline quantity controls with modal confirmation, item totals, camera auto-start on scan, import/export in settings, React Router for deep linking. Deployed to Vercel. Run `npm run dev`.
-
-> Baskets ("compra de mercado" grouping) deferred — lists stand alone. See [`docs/PLAN.md`](docs/PLAN.md) Phase 5.
+- [`spec/rules.md`](spec/rules.md) — cross-platform domain rules index
+- [`spec/schema.json`](spec/schema.json) — canonical JSON Schema (`schemaVersion: 2`)
+- [`spec/test-vectors.json`](spec/test-vectors.json) — executable conformance test cases
+- [`docs/PLAN.md`](docs/PLAN.md) — v2 phased roadmap
+- [`docs/DECISIONS.md`](docs/DECISIONS.md) — architectural decision records (ADRs)
+- [`AGENTS.md`](AGENTS.md) — agent-facing repository guide

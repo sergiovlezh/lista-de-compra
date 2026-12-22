@@ -1,141 +1,48 @@
-# Plan — `lista-de-compra`
+# Plan — `lista-de-compra` v2
 
-Shopping list tracker. Single user, browser-only, barcode-scanning on phones.
-
-This file is the source of truth. The Trello board mirrors it.
+Cross-platform local-first household shopping list and pantry inventory tracker. Source of truth for v2 phases across PRs.
 
 ---
 
-## Phases
+## PR 1 — `feat/v2-scaffold-and-spec` (Monorepo, Governance, `spec/`, `web/` Core)
 
-Each phase ends with a runnable verify line. That line is the contract: pass it, ship the phase.
+- [ ] Monorepo placeholders: `android/README.md`, `ios/README.md`
+- [ ] Governance & CI: `AGENTS.md`, `README.md`, `docs/DECISIONS.md`, `docs/PLAN.md`, `.gitignore`, `vercel.json`, `.github/workflows/ci.yml`, PR template, issue templates
+- [ ] Cross-platform spec: `spec/schema.json`, `spec/rules.md`, `spec/test-vectors.json`
+- [ ] `web/` workspace with pruned deps, Vite + Vitest + Tailwind v4 + PWA manifest/icons
+- [ ] Pure domain engine (`web/src/domain/*`), IndexedDB `ldc-v2` adapter (`web/src/storage/*`), bilingual `es`/`en` i18n (`web/src/i18n/*`)
+- [ ] Conformance test suite (`web/tests/spec-conformance.test.ts`) passing Ajv schema checks & all test vectors
 
-### Phase 0 — Bootstrap ✅
-
-The first code that exists. Goal: confirm the toolchain works before any domain code.
-
-- [x] `npm create vite@latest . -- --template react-ts` (run with the dir empty except git)
-- [x] `npm i html5-qrcode zustand`
-- [x] `npm i -D tailwindcss @tailwindcss/vite`
-- [x] Add Tailwind v4 plugin to `vite.config.ts`
-- [x] Replace generated CSS with `@import "tailwindcss";`
-- [x] `npm run dev` → see Vite default page
-
-**Verify:** `npm run dev` boots without errors and renders the Vite page in the browser.
-
-### Phase 1 — Types + storage ✅
-
-Lock the schema before any component reads or writes.
-
-- [x] `src/types.ts` with `Item`, `StoreList`, `ProductMemory`, `View`, `ListState`
-- [x] `src/store.ts` with Zustand + persist middleware
-- [x] `npm run dev` still boots
-- [x] Type-check passes (`npm run build`)
-
-**Verify:** `npm run dev` boots without errors. Type-check passes (`npm run build`).
-
-### Phase 2 — Zustand + persistence wiring ✅
-
-Prove persistence before building views on top.
-
-- [x] `src/store.ts` with slices: lists, products, view
-- [x] Wire `persist` middleware, single key `ldc:v1`
-- [x] Actions: `createList`, `deleteList`, `updateList`, `addItem`, `toggleItem`, `removeItem`, `updateItemQty`, `rememberProduct`, `updateProduct`, `deleteProduct`, `importProducts`, `importLists`, `exportData`
-- [x] Reload page → state survives
-
-**Verify:** trigger each action via the dev console, reload, confirm state rehydrates from localStorage.
-
-### Phase 3 — Views ✅
-
-Single-page view switcher with React Router.
-
-- [x] `src/App.tsx` with React Router routes
-- [x] Lists view — create/list lists, filter by state/date
-- [x] Detail view — items with quantity controls, add form, scanner button at top
-- [x] Scanner view — camera auto-starts, cancel button
-- [x] Products view — list all products, create/edit/delete with modal form
-- [x] Settings view — import/export JSON/CSV
-- [x] Top nav with links to Lists, Products, Settings
-
-**Verify:** full manual flow works end-to-end, data survives reload, direct URLs work.
-
-### Phase 4 — Scanner ✅
-
-Html5-QRCode. Camera must start from a user click (iOS gesture rule).
-
-- [x] Scanner view with Html5-QRCode, camera starts on scan button click
-- [x] On scan → match product, add to list (with deduplication)
-- [x] On miss → form to enter name/price, then add
-- [x] Price drift → confirm "update price?" prompt
-- [x] Unsupported browser → friendly fallback message
-- [x] Scan a real barcode, item lands in list
-
-**Verify:** scan a product barcode with a phone, item appears in the list and survives reload.
-
-### Phase 5 — Polish ✅
-
-- [x] Empty states (no lists, no products)
-- [x] Edit/delete product with full modal form
-- [x] Confirm-delete dialogs (modal for items, native confirm for lists)
-- [x] Date picker uses native `<input type="date">`
-- [x] Total per list and per item (price × qty)
-- [x] Notes field on list
-- [x] Deploy: Vercel with SPA rewrite
-
-**Verify:** empty states render, totals add up, native date picker works on mobile, Vercel deploy works.
-
-### Phase 6 — Enhanced UX ✅
-
-- [x] **shadcn/ui** component library for consistent, accessible UI
-- [x] **List states**: Preparando / Comprando / Revisado with badge colors
-- [x] **Filter lists** by state and date
-- [x] **Lists view**: new list form on top, lists sorted by date descending
-- [x] **Detail view**: scanner button and add form at top, item totals column
-- [x] **Quantity controls**: inline +/- buttons, removing last item shows modal
-- [x] **Remove item**: trashcan icon, modal confirmation
-- [x] **Camera auto-start**: scan button opens camera immediately
-- [x] **Cancel scan**: button to return to list
-- [x] **Product form**: modal with all fields, barcode scanner, create/edit redirect to products list
-- [x] **Import/Export** moved to Settings page
-
-**Verify:** all features work, build passes, deployed to Vercel main.
+**Verify:** `npm --prefix web test && npm --prefix web run build`
 
 ---
 
-## Deferred
+## PR 2 — `feat/v2-web-shopping` (Shopping Flow, Hardened Scanner & Recipients)
 
-Each becomes its own phase when needed.
+- [ ] Thin Zustand store (`web/src/store/useAppStore.ts`) with undo support & persistence error flag
+- [ ] Core components: native `<dialog>` `Modal`, accessible `UndoToast`, `ErrorBoundary`, `BarcodeScanner`, `QtyInput`, `PriceInput`, `CatalogAutocomplete`
+- [ ] Views: `Layout` (with 404 route), `HomeView`, `ListsView`, `ListDetailView` (flat + grouped by `Recipient`, `planned`/`in_progress`/`finished` with Edit mode & `stocktake` barrier warning, `ProductGroup` variant picker & materialization, finish checklist modal)
+- [ ] Store & shopping flow unit tests (`web/tests/store.test.ts`)
 
-- Templates / "reuse this list" — see `D-006`
-- Multi-user + sync
-- PWA install / offline indicator
-- Categories / sections
-- Baskets ("compra de mercado" grouping) — lists stand alone for now
+**Verify:** `npm --prefix web test && npm --prefix web run build`
 
 ---
 
-## Trello mirror
+## PR 3 — `feat/v2-web-inventory-trips-crud` (Inventory, Trips, CRUD, Backup & Diagnostics)
 
-**Board:** `lista-de-compra` (private)
+- [ ] `InventoryView`: Restock suggestions (`Por reponer`), expandable `ProductGroup` stock cards, `-1`/`+1`/exact adjust/`Marcar agotado (0)` with Undo, initial stock onboarding, activity history timeline drawer
+- [ ] `TripsView` & `TripDetailView`: multi-store trip grouping, consolidated totals, cross-store recipient breakdown
+- [ ] `CatalogView`: full soft-archive CRUD for Products (multi-barcode + store prices + `unitKind`), Product Groups, Stores, and Recipients (default guard)
+- [ ] `SettingsView`: `es`/`en` switcher, currency selector, selective JSON Export/Import (`settings_entities` / `history`, merge/replace, strict schema validation), storage & scanner diagnostics
+- [ ] Export/Import test suite (`web/tests/export-import.test.ts`)
 
-**Lists (columns):**
-1. Backlog — items from the Deferred section
-2. Phase 0 — Bootstrap
-3. Phase 1 — Types + storage
-4. Phase 2 — Zustand
-5. Phase 3 — Views
-6. Phase 4 — Scanner
-7. Phase 5 — Polish
-8. Phase 6 — Enhanced UX
-9. Done
+**Verify:** `npm --prefix web test && npm --prefix web run build`
 
-**Cards** = one per checklist `[ ]` above. Naming: `[P0] Vite scaffold`, `[P1] types.ts`, …
+---
 
-**Labels:** `setup`, `types`, `state`, `ui`, `scanner`, `verify`
+## Future (Out of Scope for v2)
 
-**Card description** always includes:
-- The exact command or file edit
-- A "Verify: ..." line copied from this file
-- "see `docs/PLAN.md`"
-
-**Workflow:** card moves to Done when its verify line passes. Verify line is the definition of done.
+- Native `android/` (Kotlin + Compose) implementing `spec/`
+- Native `ios/` (Swift + SwiftUI) implementing `spec/`
+- Optional `backend/` for multi-device sync and shared households
+- Price history charts and purchase-cadence suggestion inference

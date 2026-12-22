@@ -1,28 +1,27 @@
-# Pull Request
-
 ## Summary
-<!-- What does this PR do? One or two sentences. -->
+<!-- Briefly describe what this PR changes and why. Link related issues if any (e.g. Closes #123). -->
 
-## Type of change
-- [ ] Bug fix
-- [ ] New feature
-- [ ] Refactor / cleanup
-- [ ] Docs / README
+## Area
+<!-- Mark all that apply -->
+- [ ] `spec/`
+- [ ] `web/`
+- [ ] `android/`
+- [ ] `ios/`
+- [ ] `docs/`
+- [ ] Translations / i18n
 - [ ] CI / build
 
-## Related issues
-<!-- Link issues: "Fixes #123", "Closes #456", "Related to #789" -->
+## Verification
+- [ ] `npm --prefix web test` passes (includes `spec/schema.json` + `spec/test-vectors.json` conformance)
+- [ ] `npm --prefix web run build` passes (`tsc -b && vite build`)
+- [ ] Manually verified in browser / mobile PWA (for UI or scanner changes)
 
-## Testing
-- [ ] `npm run build` passes locally
-- [ ] Manual test on phone (scan, add, edit, etc.)
-- [ ] No console errors in browser devtools
-
-## Screenshots (if UI changes)
-<!-- Drag & drop or paste screenshots -->
+## Screenshots / Recordings (if UI changed)
+<!-- Optional: attach before/after screenshots or a short recording -->
 
 ## Checklist
-- [ ] Code follows existing patterns (Tailwind, shadcn, Zustand)
-- [ ] No new dependencies added without discussion
+- [ ] Domain changes align with `spec/schema.json`, `spec/test-vectors.json`, and `spec/rules.md`
+- [ ] UI strings are updated across all active locales (`web/src/i18n/es.ts`, `web/src/i18n/en.ts`)
+- [ ] No unnecessary dependencies added
 - [ ] No secrets or keys committed
-- [ ] README updated if user-facing change
+- [ ] Docs (`README.md`, `AGENTS.md`, `docs/DECISIONS.md`) updated when relevant
