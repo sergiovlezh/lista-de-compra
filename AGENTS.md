@@ -11,9 +11,8 @@
 ## Repo & Branch Workflow
 
 - Remote: `git@github.com:sergiovlezh/lista-de-compra.git`
-- Default branch: `main` (PRs to `main` come from `dev`)
-- Integration branch: `dev`
-- Feature branches: `feat/<short-name>` off `dev`, PR back to `dev` (or stacked during multi-PR revamps)
+- Default & integration branch: `main`
+- Feature branches: `feat/<short-name>` off `main`, PR back to `main`
 - Deploy: Vercel builds `web/` from root `vercel.json` (`outputDirectory: web/dist`)
 
 ## Directory Map
